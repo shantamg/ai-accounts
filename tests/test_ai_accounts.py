@@ -32,11 +32,11 @@ class ProjectAccountTests(unittest.TestCase):
         self.project = self.root / "project"
         self.project.mkdir()
         self.profile = ai_accounts.Profile(
-            "Lovely", self.root / "Claude Profile", self.root / "Codex Profile"
+            "Sample", self.root / "Claude Profile", self.root / "Codex Profile"
         )
         for provider in ai_accounts.PROVIDERS:
             self.profile.home(provider).mkdir()
-        path = ai_accounts._profile_path("Lovely")
+        path = ai_accounts._profile_path("Sample")
         path.parent.mkdir(parents=True)
         ai_accounts._write_private(
             path,
@@ -82,7 +82,7 @@ class ProjectAccountTests(unittest.TestCase):
 
     def test_invalid_binding_fails_closed(self):
         marker = self.project / ai_accounts.BINDING
-        marker.write_text("Lovely\n")
+        marker.write_text("Sample\n")
         marker.chmod(0o644)
         with self.assertRaisesRegex(ai_accounts.AccountError, "owner-only"):
             ai_accounts.project_profile(self.project)
@@ -125,12 +125,12 @@ class ProjectAccountTests(unittest.TestCase):
         login.assert_called_once_with(self.profile, "claude")
 
     def test_picker_skips_sign_in_for_ready_profile(self):
-        profile, login = self._pick(["Lovely"], signed_in=lambda p, provider: True)
+        profile, login = self._pick(["Sample"], signed_in=lambda p, provider: True)
         self.assertEqual(profile, self.profile)
         login.assert_not_called()
 
     def test_picker_adds_new_profile(self):
-        profile, login = self._pick(["2", "bad name!", "lovely", "Work", "y"])
+        profile, login = self._pick(["2", "bad name!", "sample", "Work", "y"])
         self.assertEqual(profile.label, "Work")
         self.assertEqual(profile.claude, self.config / "accounts" / "work" / "claude")
         self.assertEqual(ai_accounts.load_profile("Work"), profile)
